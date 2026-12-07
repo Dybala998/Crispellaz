@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crispella'z | Waffles, Desserts and More</title>
+<meta name="description" content="Crispella'z: premium waffles, desserts and more. A little bite of happiness.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#d9a441;--secondary:#6b3e26;--accent:#9bb36b;--bg:#140d0a;--surface:#1f1510;--text:#f5ebdd;--muted:#b9a894;--head:'Fraunces',Georgia,serif;--body:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--text);font:400 1.05rem/1.7 var(--body);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+h1,h2,h3{font-family:var(--head);line-height:1.15}
+section{padding:96px 6vw;position:relative}
+.wrap{max-width:1120px;margin:auto}
+h2{font-size:clamp(2rem,4.5vw,3.2rem);margin-bottom:12px}
+.lead{color:var(--muted);max-width:560px;margin-bottom:48px}
+[hidden]{display:none!important}
+/* wipe + progress */
+#wipe{position:fixed;inset:0;background:var(--primary);z-index:9999;transition:transform .9s cubic-bezier(.77,0,.18,1)}
+#wipe.go{transform:translateY(-100%)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:1000}
+/* cursor */
+#dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9998;border-radius:50%;display:none}
+#dot{width:8px;height:8px;background:var(--primary);margin:-4px 0 0 -4px}
+#ring{width:36px;height:36px;border:1.5px solid var(--primary);margin:-18px 0 0 -18px;transition:width .2s,height .2s,margin .2s}
+body.hov #ring{width:60px;height:60px;margin:-30px 0 0 -30px}
+body.hov #dot{transform:scale(1.8)}
+@media(hover:hover) and (pointer:fine){#dot,#ring{display:block}}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:18px 6vw;display:flex;align-items:center;justify-content:space-between;background:rgba(20,13,10,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(217,164,65,.15);transition:padding .3s,background .3s}
+nav.small{padding:9px 6vw;background:rgba(20,13,10,.8)}
+.logo{font:800 1.5rem var(--head);display:flex}
+.logo span{display:inline-block;opacity:0;transform:translateY(-20px)}
+.logo.in span{animation:bounce .7s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--i)*60ms + 700ms)}
+@keyframes bounce{to{opacity:1;transform:none}}
+.links{display:flex;gap:30px;list-style:none;position:relative}
+.links a{font-weight:600;color:var(--muted);padding:4px 0;transition:color .2s}
+.links a.active,.links a:hover{color:var(--text)}
+#under{position:absolute;bottom:-2px;height:2px;background:var(--primary);transition:left .3s,width .3s;left:0;width:0}
+#burger{display:none;background:none;border:0;color:var(--text);cursor:pointer;width:40px;height:40px}
+#burger span{display:block;width:24px;height:2px;background:currentColor;margin:5px auto;transition:.3s}
+@media(max-width:800px){
+ #burger{display:block}
+ .links{position:fixed;top:0;left:0;right:0;flex-direction:column;background:var(--surface);padding:84px 6vw 28px;gap:18px;transform:translateY(-110%);transition:transform .4s;z-index:-1}
+ .links.open{transform:none}#under{display:none}
+ #burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+ #burger.open span:nth-child(2){opacity:0}
+ #burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+}
+/* hero */
+#hero{min-height:100vh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(circle at 70% 40%,#3a2214,var(--bg) 65%)}
+#mesh{position:absolute;inset:0;width:100%;height:100%}
+.hero-in{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;width:100%;max-width:1120px;margin:auto;padding-top:40px}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:800;margin-bottom:20px}
+h1 .ch{opacity:0}
+.sub{color:var(--muted);max-width:480px;margin-bottom:32px}
+.btn{display:inline-block;padding:13px 28px;border-radius:40px;font-weight:700;background:var(--primary);color:#1a0f08;transition:transform .2s,box-shadow .2s;border:0;cursor:pointer}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(217,164,65,.35)}
+.btn.ghost{background:none;border:1.5px solid var(--primary);color:var(--primary);margin-left:10px}
+.stage{perspective:900px}
+.tilt{transform-style:preserve-3d;transition:transform .15s;will-change:transform}
+.hero-img{border-radius:50%;aspect-ratio:1;object-fit:cover;width:100%;max-width:440px;margin:auto;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 6px rgba(217,164,65,.35);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+@media(max-width:800px){.hero-in{grid-template-columns:1fr;text-align:center}.sub{margin-inline:auto}.hero-img{max-width:300px}.btn.ghost{margin:10px 0 0}}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px;perspective:1000px}
+.card{background:var(--surface);border:1px solid rgba(217,164,65,.18);border-radius:18px;overflow:hidden;opacity:0;transform:rotateX(-70deg) translateY(40px);transform-origin:top;transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),box-shadow .3s;transition-delay:calc(var(--i)*140ms)}
+.card.show{opacity:1;transform:none}
+.card.show.tilting{transition-delay:0s;transition-duration:.15s}
+.card:hover{box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.card .im{aspect-ratio:4/3;overflow:hidden;background:var(--secondary)}
+.card .im img{width:100%;height:100%;object-fit:cover}
+.card .tx{padding:22px}
+.card h3{font-size:1.35rem;margin-bottom:6px;color:var(--primary)}
+.card p{color:var(--muted);font-size:.97rem}
+.tag{display:inline-block;margin:12px 6px 0 0;font-size:.8rem;padding:3px 12px;border-radius:20px;background:rgba(155,179,107,.14);color:var(--accent)}
+/* stats */
+#stats{background:linear-gradient(120deg,#2b1a10,#3a2214,#232a14,#2b1a10);background-size:300% 300%;animation:mesh 14s ease infinite}
+@keyframes mesh{50%{background-position:100% 50%}}
+.stat-row{display:flex;flex-wrap:wrap;justify-content:space-around;gap:30px;text-align:center}
+.num{font:800 3rem var(--head);color:var(--primary)}
+/* about */
+.about{display:grid;grid-template-columns:1.2fr .8fr;gap:50px;align-items:center}
+.about p{margin-bottom:18px;opacity:0;transition:opacity .8s,transform .8s}
+.about p:nth-child(odd){transform:translateX(-60px)}
+.about p:nth-child(even){transform:translateX(60px)}
+.about p.show{opacity:1;transform:none}
+.art{width:100%;max-width:340px;margin:auto}
+.art path{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200}
+.art.draw path{animation:draw 3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.about-img{border-radius:18px;margin-top:20px}
+@media(max-width:800px){.about{grid-template-columns:1fr}}
+/* team */
+.team-card{text-align:center;padding:26px;background:var(--surface);border-radius:18px}
+.team-card:hover{animation:glow 1.4s infinite}
+@keyframes glow{50%{box-shadow:0 0 34px rgba(217,164,65,.6)}}
+.av{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;padding:4px;display:grid;place-items:center;background:var(--secondary);font:800 1.5rem var(--head)}
+.team-card:hover .av{background:conic-gradient(var(--primary),var(--accent),var(--primary));animation:spin 2s linear infinite}
+.av b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--surface)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* contact */
+.contact-row{display:flex;flex-wrap:wrap;gap:22px}
+.ct{display:flex;align-items:center;gap:16px;background:var(--surface);padding:20px 26px;border-radius:16px;border:1px solid rgba(217,164,65,.18);transition:transform .2s}
+.ct:hover{transform:translateY(-4px)}
+.ic{width:52px;height:52px;border-radius:50%;background:var(--primary);color:#1a0f08;display:grid;place-items:center;transform:scale(0)}
+.ic svg{width:26px;height:26px}
+.ct.show .ic{animation:pop .7s cubic-bezier(.3,1.7,.5,1) forwards;animation-delay:calc(var(--i)*120ms)}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.ct small{display:block;color:var(--muted);line-height:1.3}
+footer{padding:36px 6vw;text-align:center;color:var(--muted);border-top:1px solid rgba(217,164,65,.15);font-size:.92rem}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ #wipe{display:none}.logo span,.card,.about p,.ic{opacity:1!important;transform:none!important}
+ h1 .ch{opacity:1!important}.art path{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<div id="wipe" aria-hidden="true"></div>
+<div id="bar" aria-hidden="true"></div>
+<div id="dot" aria-hidden="true"></div><div id="ring" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Main navigation">
+  <a href="#hero" class="logo" id="logo" aria-label="Home"></a>
+  <ul class="links" id="links"><span id="under"></span></ul>
+  <button id="burger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</nav>
+
+<main>
+<header id="hero">
+  <canvas id="mesh" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div>
+      <h1 id="headline" aria-label=""></h1>
+      <p class="sub" id="subtext"></p>
+      <a class="btn" href="#menu">See the treats</a><a class="btn ghost" href="#contact" id="heroContact">Find us</a>
+    </div>
+    <div class="stage" data-hide-empty><img class="hero-img tilt" data-img="img1" alt="Crispella'z chocolate waffle bowl"></div>
+  </div>
+</header>
+
+<section id="menu"><div class="wrap">
+  <h2 id="fTitle">Our treats</h2><p class="lead" id="fLead"></p>
+  <div class="grid" id="features"></div>
+</div></section>
+
+<section id="stats" hidden><div class="wrap"><div class="stat-row" id="statRow"></div></div></section>
+
+<section id="about"><div class="wrap about">
+  <div id="aboutText"><h2>About us</h2></div>
+  <div>
+    <svg class="art" id="art" viewBox="0 0 300 300" aria-hidden="true"><path d="M30 150 Q150 10 270 150 Q150 290 30 150Z"/><path d="M70 150 Q150 70 230 150 Q150 230 70 150Z"/><path d="M150 40V260M40 150H260"/><circle cx="150" cy="150" r="22"/></svg>
+    <img class="about-img" data-img="img4" alt="Crispella'z dessert">
+  </div>
+</div></section>
+
+<section id="team" hidden><div class="wrap"><h2>Our team</h2><div class="grid" id="teamGrid"></div></div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>Get in touch</h2><p class="lead">Follow us for new flavours and updates.</p>
+  <div class="contact-row" id="contactRow"></div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const CONFIG = {
+  businessName: "Crispella'z",
+  tagline: "Waffles, Desserts and More",
+  logoInitials: "Crispella'z",
+  colors: { primary: "#d9a441", secondary: "#6b3e26", accent: "#9bb36b" },
+  navLinks: [
+    { label: "Treats", href: "#menu" },
+    { label: "About", href: "#about" },
+    { label: "Contact", href: "#contact" }
+  ],
+  hero: {
+    headline: "A little bite of happiness",
+    subtext: "Premium waffles and desserts for premium people. Crisp, creamy and made to be shared."
+  },
+  featuresTitle: "Our treats",
+  featuresLead: "Fresh flavours from the Crispella'z kitchen.",
+  features: [
+    { title: "Pistachio Royal", text: "A creamy and crunchy pistachio layer topped with real pistachios.", img: "img2", tags: ["Rich pistachio flavour", "Pure indulgence"] },
+    { title: "Mocha Madness Crunch", text: "Coffee meets chocolate in every bite, with a crunchy layer on top.", img: "img3", tags: ["Rich coffee flavour", "Premium chocolate"] },
+    { title: "Chocolate Waffle Bowl", text: "A chocolate bowl filled with chunks, cookie crumbs and a chocolate drizzle.", img: "img1", tags: ["Premium chocolate"] }
+  ],
+  stats: [],   /* e.g. { value: 100, suffix: "+", label: "Your label" }. Empty = section hidden */
+  about: { paragraphs: [
+    "Crispella'z serves waffles, desserts and more, made for people who love good food and a happy mood.",
+    "Our menu keeps growing with new flavours, from rich pistachio to coffee and chocolate crunch.",
+    "Premium products, for premium people."
+  ] },
+  team: [],    /* e.g. { name: "Your Name", role: "Your role" }. Empty = section hidden */
+  contact: {
+    phone: "", email: "", address: "",
+    socials: { instagram: "https://www.instagram.com/crispellaz_01" }
+  }
+};
+
+(function(){
+const C = CONFIG, $ = s => document.querySelector(s), RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+for (const k in C.colors) document.documentElement.style.setProperty('--' + k, C.colors[k]);
+document.title = C.businessName + ' | ' + C.tagline;
+
+/* images: tries any common format; hides the element if none exist */
+const EXT = ['jpg','jpeg','png','webp','avif','gif','JPG','JPEG','PNG'];
+function loadImg(el){
+  const base = el.dataset.img; let i = 0;
+  const hide = () => { const box = el.closest('[data-hide-empty],.im') || el; box.hidden = true; };
+  el.onerror = () => { i++; i < EXT.length ? el.src = base + '.' + EXT[i] : hide(); };
+  el.loading = 'lazy'; el.src = base + '.' + EXT[0];
+}
+
+/* nav */
+const logo = $('#logo');
+[...C.logoInitials].forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch===' '?'\u00a0':ch;s.style.setProperty('--i',i);logo.appendChild(s)});
+const links = $('#links');
+C.navLinks.forEach(l=>{ if(!l.label||!l.href) return; if(l.href.startsWith('#')&&!$(l.href)) return;
+  const li=document.createElement('li');li.innerHTML=`<a href="${esc(l.href)}">${esc(l.label)}</a>`;links.appendChild(li)});
+const burger=$('#burger');
+burger.onclick=()=>{const o=links.classList.toggle('open');burger.classList.toggle('open',o);burger.setAttribute('aria-expanded',o)};
+links.onclick=e=>{if(e.target.tagName==='A'){links.classList.remove('open');burger.classList.remove('open')}};
+
+/* hero */
+const hl=$('#headline'); hl.setAttribute('aria-label',C.hero.headline);
+[...C.hero.headline].forEach(ch=>{const s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.textContent=ch===' '?'\u00a0':ch;hl.appendChild(s)});
+$('#subtext').textContent=C.hero.subtext;
+if(!C.contact.socials.instagram&&!C.contact.phone&&!C.contact.email) $('#heroContact').hidden=true;
+
+/* features */
+$('#fTitle').textContent=C.featuresTitle; $('#fLead').textContent=C.featuresLead;
+const fg=$('#features');
+C.features.forEach((f,i)=>{const d=document.createElement('article');d.className='card';d.style.setProperty('--i',i);
+  d.innerHTML=(f.img?`<div class="im"><img data-img="${esc(f.img)}" alt="${esc(f.title)}"></div>`:'')+
+  `<div class="tx"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>${(f.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+  fg.appendChild(d);
+  d.onmousemove=e=>{const r=d.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    d.classList.add('tilting');d.style.transform=`perspective(800px) rotateY(${x*14}deg) rotateX(${-y*14}deg) scale(1.03)`};
+  d.onmouseleave=()=>{d.classList.remove('tilting');d.style.transform=''};
+});
+
+/* stats */
+const stats=(C.stats||[]).filter(s=>s&&s.value!==undefined&&s.label);
+if(stats.length){$('#stats').hidden=false;$('#statRow').innerHTML=stats.map(s=>`<div><div class="num" data-to="${+s.value}" data-suf="${esc(s.suffix||'')}">0</div><div>${esc(s.label)}</div></div>`).join('')}
+else C.navLinks=C.navLinks.filter(l=>l.href!=='#stats');
+
+/* about */
+const at=$('#aboutText');
+C.about.paragraphs.filter(Boolean).forEach(t=>{const p=document.createElement('p');p.textContent=t;at.appendChild(p)});
+
+/* team */
+const team=(C.team||[]).filter(t=>t&&t.name);
+if(team.length){$('#team').hidden=false;$('#teamGrid').innerHTML=team.map(t=>`<div class="team-card"><div class="av"><b>${esc(t.name[0])}</b></div><h3>${esc(t.name)}</h3><p>${esc(t.role||'')}</p></div>`).join('')}
+
+/* contact */
+const ico={
+ phone:'<path fill="currentColor" d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.4.55 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.3.55 3.4a1 1 0 01-.25 1z"/>',
+ email:'<path fill="currentColor" d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7l8-5H4zm0 2L4 9v8h16V9z"/>',
+ address:'<path fill="currentColor" d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/>',
+ instagram:'<path fill="currentColor" d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3.5A4.5 4.5 0 1112 16.5a4.5 4.5 0 010-9zm0 2A2.5 2.5 0 1012 14.5a2.5 2.5 0 000-5zM17.2 5.8a1 1 0 110 2 1 1 0 010-2z"/>'};
+const items=[];
+if(C.contact.phone)items.push(['phone','Phone',C.contact.phone,'tel:'+C.contact.phone.replace(/\s/g,'')]);
+if(C.contact.email)items.push(['email','Email',C.contact.email,'mailto:'+C.contact.email]);
+if(C.contact.address)items.push(['address','Address',C.contact.address,'']);
+const so=C.contact.socials||{};
+for(const k in so) if(so[k]&&ico[k]) items.push([k,k[0].toUpperCase()+k.slice(1),'@crispellaz_01',so[k]]);
+if(!items.length){$('#contact').hidden=true;C.navLinks=C.navLinks.filter(l=>l.href!=='#contact')}
+$('#contactRow').innerHTML=items.map((it,i)=>{const inner=`<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[it[0]]}</svg></span><span><small>${it[1]}</small>${esc(it[2])}</span>`;
+  return it[3]?`<a class="ct" style="--i:${i}" href="${esc(it[3])}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div class="ct" style="--i:${i}">${inner}</div>`}).join('');
+$('#foot').textContent=C.businessName+' | '+C.tagline;
+
+document.querySelectorAll('[data-img]').forEach(loadImg);
+links.querySelectorAll('li').forEach(li=>{const h=li.firstChild.getAttribute('href');if(h.startsWith('#')&&!$(h)||(h==='#contact'&&$('#contact').hidden))li.remove()});
+
+/* active link underline */
+const under=$('#under');
+function moveUnder(a){if(!a)return;under.style.left=a.parentElement.offsetLeft+'px';under.style.width=a.offsetWidth+'px'}
+const secs=[...links.querySelectorAll('a')].map(a=>({a,s:$(a.getAttribute('href'))})).filter(x=>x.s);
+function setActive(){let cur=null;const y=scrollY+140;secs.forEach(x=>{if(x.s.offsetTop<=y&&!x.s.hidden)cur=x});
+  secs.forEach(x=>x.a.classList.toggle('active',x===cur));cur?moveUnder(cur.a):under.style.width=0}
+
+/* scroll */
+const nav=$('#nav'),bar=$('#bar');
+function onScroll(){nav.classList.toggle('small',scrollY>40);
+  bar.style.width=(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)+'%';setActive()}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',setActive);
+
+/* observers */
+function ease(t){return 1-Math.pow(1-t,3)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;io.unobserve(t);
+  t.classList.add('show');
+  if(t.id==='art')t.classList.add('draw');
+  if(t.dataset.to!==undefined){const to=+t.dataset.to,s=performance.now(),suf=t.dataset.suf;
+    if(RM){t.textContent=to+suf;return}
+    (function f(n){const p=Math.min(1,(n-s)/1800);t.textContent=Math.round(to*ease(p)).toLocaleString()+suf;if(p<1)requestAnimationFrame(f)})(s)}
+}),{threshold:.25});
+document.querySelectorAll('.card,.about p,.ct,#art,.num').forEach(el=>io.observe(el));
+
+/* cursor */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!RM){
+  const dot=$('#dot'),ring=$('#ring');let mx=0,my=0,rx=0,ry=0;
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px)`});
+  (function loop(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop)})();
+  document.addEventListener('mouseover',e=>document.body.classList.toggle('hov',!!e.target.closest('a,button,.card,.ct')));
+}
+
+/* hero tilt */
+const tilt=document.querySelector('.tilt'),stage=document.querySelector('.stage');
+if(tilt&&!RM){stage.onmousemove=e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tilt.style.transform=`rotateY(${x*22}deg) rotateX(${-y*22}deg)`};
+  stage.onmouseleave=()=>tilt.style.transform=''}
+
+/* particle mesh */
+const cv=$('#mesh'),cx=cv.getContext('2d');let W,H,pts=[],mouse={x:-999,y:-999};
+function size(){const r=cv.getBoundingClientRect();W=cv.width=r.width;H=cv.height=r.height;
+  pts=Array.from({length:Math.min(90,Math.floor(W*H/14000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5}))}
+size();addEventListener('resize',size);
+$('#hero').addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+$('#hero').addEventListener('mouseleave',()=>mouse.x=-999);
+function draw(){cx.clearRect(0,0,W,H);const col=C.colors.primary;
+  pts.forEach((p,i)=>{if(!RM){p.x+=p.vx;p.y+=p.vy}if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy);if(d<120&&!RM){p.x+=dx/d*1.6;p.y+=dy/d*1.6}
+    cx.globalAlpha=.7;cx.fillStyle=col;cx.beginPath();cx.arc(p.x,p.y,2,0,6.28);cx.fill();
+    for(let j=i+1;j<pts.length;j++){const q=pts[j],l=Math.hypot(p.x-q.x,p.y-q.y);
+      if(l<130){cx.globalAlpha=(1-l/130)*.35;cx.strokeStyle=col;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);cx.stroke()}}
+    if(mouse.x>0){const m=Math.hypot(p.x-mouse.x,p.y-mouse.y);if(m<160){cx.globalAlpha=(1-m/160)*.6;cx.strokeStyle=C.colors.accent;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(mouse.x,mouse.y);cx.stroke()}}});
+  if(!RM)requestAnimationFrame(draw)}
+draw();
+
+/* load sequence */
+function start(){
+  logo.classList.add('in');
+  const chars=document.querySelectorAll('#headline .ch');
+  if(RM){chars.forEach(c=>c.style.opacity=1);onScroll();return}
+  $('#wipe').classList.add('go');
+  chars.forEach((c,i)=>setTimeout(()=>c.style.opacity=1,900+i*45));
+  onScroll();
+}
+addEventListener('load',()=>setTimeout(start,250));
+})();
+</script>
+</body>
+</html>
